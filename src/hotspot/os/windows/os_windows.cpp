@@ -3645,6 +3645,11 @@ bool os::pd_uncommit_memory(char* addr, size_t bytes, bool exec) {
   return (virtualFree(addr, bytes, MEM_DECOMMIT) == TRUE);
 }
 
+bool os::pd_free_heap_physical_memory(char *addr, size_t bytes) {
+  // Not supported on Windows
+  return false;
+}
+
 bool os::pd_release_memory(char* addr, size_t bytes) {
   // Given a range we are to release, we require a mapping to start at the beginning of that range;
   //  if NUMA or LP we allow the range to contain multiple mappings, which have to cover the range

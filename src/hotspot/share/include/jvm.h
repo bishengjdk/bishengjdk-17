@@ -1123,7 +1123,7 @@ JVM_JBoosterPrintStoredClientData(JNIEnv *env, jboolean print_all);
 /**
  * Get metaspaceMethodData.
  */
-JNIEXPORT long JNICALL
+JNIEXPORT jlong JNICALL
 JVM_JBoosterGetMetaspaceMethodData(JNIEnv *env, jint session_id, jlong metaspace_method);
 
 /**
