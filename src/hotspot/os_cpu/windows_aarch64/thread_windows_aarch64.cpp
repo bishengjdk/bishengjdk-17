@@ -219,7 +219,7 @@ void JavaThread::handle_appcds_for_executor(const JavaVMInitArgs* args) {
     return;
   }
 
-  static char base_path[JVM_MAX_PATH] = {'\0'};
+  static char base_path[MAX_PATH] = {'\0'};
   jio_snprintf(base_path, sizeof(base_path), "%s", AutoSharedArchivePath);
 
   DWORD attr = GetFileAttributesA(base_path);
