@@ -596,9 +596,9 @@ size_t JBoltManager::calc_nmethod_size_with_padding(size_t nmethod_size) {
 }
 
 size_t JBoltManager::calc_segment_size_with_padding(size_t segment_size) {
-  size_t page_size = CodeCache::page_size();
-  if (segment_size < page_size) return page_size;
-  return align_down(segment_size, page_size);
+  size_t alignment = MAX2(CodeCache::page_size(), os::vm_allocation_granularity());
+  if (segment_size < alignment) return alignment;
+  return align_down(segment_size, alignment);
 }
 
 /**

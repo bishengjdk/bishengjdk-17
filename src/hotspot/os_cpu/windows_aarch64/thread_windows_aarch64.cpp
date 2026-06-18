@@ -103,8 +103,8 @@ void JavaThread::cache_global_variables() { }
 static char* get_java_executable_path() {
   const char* java_home = Arguments::get_property("java.home");
   if (java_home != NULL) {
-    char* path = NEW_C_HEAP_ARRAY(char, MAXPATHLEN, mtInternal);
-    jio_snprintf(path, MAXPATHLEN, "%s/bin/java.exe", java_home);
+    char* path = NEW_C_HEAP_ARRAY(char, MAX_PATH, mtInternal);
+    jio_snprintf(path, MAX_PATH, "%s/bin/java.exe", java_home);
     return path;
   }
   return os::strdup("java.exe");
@@ -156,11 +156,11 @@ static void create_jsa(const char* class_list_path, const char* appcds_path, con
   args[idx++] = os::strdup("-XX:+UnlockDiagnosticVMOptions");
   args[idx++] = os::strdup("-XX:+SkipSharedClassPathCheck");
 
-  char shared_class_list_file[PATH_MAX];
+  char shared_class_list_file[MAX_PATH];
   construct_path(shared_class_list_file, sizeof(shared_class_list_file), "-XX:SharedClassListFile=", class_list_path);
   args[idx++] = os::strdup(shared_class_list_file);
 
-  char shared_archive_file[PATH_MAX];
+  char shared_archive_file[MAX_PATH];
   construct_path(shared_archive_file, sizeof(shared_archive_file), "-XX:SharedArchiveFile=", appcds_path);
   args[idx++] = os::strdup(shared_archive_file);
 
@@ -219,7 +219,7 @@ void JavaThread::handle_appcds_for_executor(const JavaVMInitArgs* args) {
     return;
   }
 
-  static char base_path[JVM_MAXPATHLEN] = {'\0'};
+  static char base_path[JVM_MAX_PATH] = {'\0'};
   jio_snprintf(base_path, sizeof(base_path), "%s", AutoSharedArchivePath);
 
   DWORD attr = GetFileAttributesA(base_path);
@@ -229,10 +229,10 @@ void JavaThread::handle_appcds_for_executor(const JavaVMInitArgs* args) {
     }
   }
 
-  char class_list_path[PATH_MAX];
-  char appcds_path[PATH_MAX];
+  char class_list_path[MAX_PATH];
+  char appcds_path[MAX_PATH];
 #if INCLUDE_AGGRESSIVE_CDS
-  char aggrecds_path[PATH_MAX];
+  char aggrecds_path[MAX_PATH];
 #endif
 
   construct_path(class_list_path, sizeof(class_list_path), base_path, "\\appcds.lst");
