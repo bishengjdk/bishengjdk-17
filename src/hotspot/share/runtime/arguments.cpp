@@ -67,7 +67,9 @@
 #endif
 #ifdef AARCH64
 #include "jprofilecache/jitProfileRecord.hpp"
+#ifndef _WIN32
 #include <sys/file.h>
+#endif
 #endif
 #if INCLUDE_JBOOSTER
 #include "jbooster/jBoosterManager.hpp"

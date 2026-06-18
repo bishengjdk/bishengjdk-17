@@ -69,7 +69,7 @@ const bool CCallingConventionRequiresIntsAsLongs = false;
 
 #define USE_TRAMPOLINE_STUB_FIX_OWNER
 
-#define CLEAR_TOP_BYTE(addr) ((addr) & ((1UL << 56) - 1))
+#define CLEAR_TOP_BYTE(addr) ((addr) & ((1ULL << 56) - 1))
 #define CLEAR_COLOR_BITS(addr) (UseTBI ? CLEAR_TOP_BYTE(addr) : (addr))
 
 #endif // CPU_AARCH64_GLOBALDEFINITIONS_AARCH64_HPP
