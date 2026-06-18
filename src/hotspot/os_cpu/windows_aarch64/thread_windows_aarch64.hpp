@@ -50,4 +50,6 @@ public:
      return Thread::current();
   }
 
+  static void handle_appcds_for_executor(const JavaVMInitArgs* args);
+
 #endif // OS_CPU_WINDOWS_AARCH64_THREAD_WINDOWS_AARCH64_HPP

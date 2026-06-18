@@ -67,7 +67,10 @@
 #endif
 #ifdef AARCH64
 #include "jprofilecache/jitProfileRecord.hpp"
-#ifndef _WIN32
+#ifdef _WIN32
+#include <io.h>
+#include <direct.h>
+#else
 #include <sys/file.h>
 #endif
 #endif
@@ -3250,7 +3253,11 @@ jint Arguments::finalize_vm_init_args(bool patch_mod_javabase) {
       int err_code = errno;
       switch (err_code) {
         case ENOENT:
+#ifdef _WIN32
+          if (_mkdir(JProfilingCacheAutoArchiveDir) != 0) {
+#else
           if (::mkdir(JProfilingCacheAutoArchiveDir, 0755) == OS_ERR) {
+#endif
             if (errno == EEXIST) break;
             else {
               jio_fprintf(defaultStream::error_stream(),
@@ -3287,10 +3294,19 @@ jint Arguments::finalize_vm_init_args(bool patch_mod_javabase) {
       //Test temp file is still valid
       int jpc_tmp_fd = os::open(jpc_tmp_path, O_RDWR, 0600);
       if (jpc_tmp_fd != -1) {
+#ifdef _WIN32
+        // Windows: use LockFileEx for file locking
+        OVERLAPPED ov = {0};
+        if (LockFileEx((HANDLE)_get_osfhandle(jpc_tmp_fd), LOCKFILE_EXCLUSIVE_LOCK | LOCKFILE_FAIL_IMMEDIATELY, 0, 1, 0, &ov)) {
+          ::unlink(jpc_tmp_path);
+          UnlockFileEx((HANDLE)_get_osfhandle(jpc_tmp_fd), 0, 1, 0, &ov);
+        }
+#else
         if (flock(jpc_tmp_fd, LOCK_EX | LOCK_NB) == 0) {
           ::unlink(jpc_tmp_path);
           flock(jpc_tmp_fd, LOCK_UN);
         }
+#endif
         os::close(jpc_tmp_fd);
       }
     } else {
@@ -3303,7 +3319,12 @@ jint Arguments::finalize_vm_init_args(bool patch_mod_javabase) {
                 "Could not open/create jprofile cache file under JProfilingCacheAutoArchiveDir '%s'\n",
                 dir);
         } else {
+#ifdef _WIN32
+          OVERLAPPED ov2 = {0};
+          if (LockFileEx((HANDLE)_get_osfhandle(jpc_fd), LOCKFILE_EXCLUSIVE_LOCK | LOCKFILE_FAIL_IMMEDIATELY, 0, 1, 0, &ov2)) {
+#else
           if (flock(jpc_fd, LOCK_EX | LOCK_NB) == 0) {  // lock the jprofile file and prepare to generate
+#endif
             FILE* jpc_file = ::fdopen(jpc_fd, "wb+");
             if (jpc_file == nullptr) {
               jio_fprintf(defaultStream::error_stream(),
